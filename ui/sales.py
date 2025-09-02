@@ -8,14 +8,13 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                              QTableWidgetItem, QHeaderView, QMessageBox,
                              QDialog, QFormLayout, QDoubleSpinBox, QSpinBox,
                              QComboBox, QDialogButtonBox, QGroupBox, QDateEdit,
-                             QTextEdit, QFileDialog)
+                             QTextEdit, QFrame)
 from PyQt5.QtCore import Qt, QDate, pyqtSignal
 from PyQt5.QtGui import QFont
 from datetime import datetime
 import os
 
-# Import reports module for PDF generation
-from reports.invoice_generator import InvoiceGenerator
+# No invoice generation needed for now - just data entry
 
 
 class SaleItemDialog(QDialog):
@@ -277,40 +276,13 @@ class NewSaleDialog(QDialog):
             # Save to database
             sale_id = self.db_manager.add_sale(customer, self.sale_items, discount, tax)
             
-            # Generate invoice
-            self.generate_invoice(sale_id)
-            
             QMessageBox.information(self, "Success", "Sale saved successfully!")
             self.accept()
             
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to save sale: {str(e)}")
             
-    def generate_invoice(self, sale_id):
-        """Generate PDF invoice for the sale."""
-        try:
-            # Get sale data
-            sales = self.db_manager.get_sales()
-            sale_data = next((s for s in sales if s['id'] == sale_id), None)
-            
-            if not sale_data:
-                return
-                
-            # Get sale items
-            items = self.db_manager.get_sale_items(sale_id)
-            
-            # Ask user for save location
-            file_path, _ = QFileDialog.getSaveFileName(
-                self, "Save Invoice", f"invoice_{sale_id}.pdf", "PDF Files (*.pdf)"
-            )
-            
-            if file_path:
-                invoice_gen = InvoiceGenerator()
-                invoice_gen.generate_invoice(sale_data, items, file_path)
-                QMessageBox.information(self, "Success", f"Invoice saved to: {file_path}")
-                
-        except Exception as e:
-            QMessageBox.warning(self, "Invoice Error", f"Failed to generate invoice: {str(e)}")
+
 
 
 class SalesWidget(QWidget):
@@ -328,14 +300,21 @@ class SalesWidget(QWidget):
     def init_ui(self):
         """Initialize the sales UI."""
         layout = QVBoxLayout(self)
-        layout.setSpacing(15)
-        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+        layout.setContentsMargins(16, 16, 16, 16)
+        
+        # Header section with title
+        header_layout = QHBoxLayout()
+        header_layout.setSpacing(0)
         
         # Title
         title = QLabel("Sales Management")
-        title.setFont(QFont("Arial", 18, QFont.Bold))
-        title.setAlignment(Qt.AlignCenter)
-        layout.addWidget(title)
+        title.setFont(QFont("Segoe UI", 20, QFont.Bold))
+        title.setStyleSheet("color: #2c3e50; margin: 0;")
+        header_layout.addWidget(title)
+        
+        header_layout.addStretch()
+        layout.addLayout(header_layout)
         
         # Controls section
         self.create_controls_section(layout)
@@ -345,22 +324,89 @@ class SalesWidget(QWidget):
         
     def create_controls_section(self, parent_layout):
         """Create the controls section with filters and buttons."""
-        controls_layout = QHBoxLayout()
-        controls_layout.setSpacing(10)
+        controls_frame = QFrame()
+        controls_frame.setStyleSheet("""
+            QFrame {
+                background-color: #f8f9fa;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
+                padding: 12px;
+            }
+        """)
+        
+        controls_layout = QHBoxLayout(controls_frame)
+        controls_layout.setSpacing(12)
+        controls_layout.setContentsMargins(0, 0, 0, 0)
         
         # Date filters
         date_layout = QHBoxLayout()
-        date_layout.addWidget(QLabel("From:"))
+        date_layout.setSpacing(8)
+        
+        from_label = QLabel("From:")
+        from_label.setFont(QFont("Segoe UI", 9, QFont.Bold))
+        from_label.setStyleSheet("color: #495057;")
+        date_layout.addWidget(from_label)
+        
         self.from_date = QDateEdit()
         self.from_date.setDate(QDate.currentDate().addDays(-30))
+        self.from_date.setStyleSheet("""
+            QDateEdit {
+                padding: 6px 10px;
+                border: 1px solid #ced4da;
+                border-radius: 4px;
+                background-color: white;
+                font-size: 9px;
+                min-width: 100px;
+            }
+            QDateEdit:focus {
+                border-color: #007bff;
+            }
+        """)
         self.from_date.dateChanged.connect(self.on_date_filter_changed)
         date_layout.addWidget(self.from_date)
         
-        date_layout.addWidget(QLabel("To:"))
+        to_label = QLabel("To:")
+        to_label.setFont(QFont("Segoe UI", 9, QFont.Bold))
+        to_label.setStyleSheet("color: #495057;")
+        date_layout.addWidget(to_label)
+        
         self.to_date = QDateEdit()
         self.to_date.setDate(QDate.currentDate())
+        self.to_date.setStyleSheet("""
+            QDateEdit {
+                padding: 6px 10px;
+                border: 1px solid #ced4da;
+                border-radius: 4px;
+                background-color: white;
+                font-size: 9px;
+                min-width: 100px;
+            }
+            QDateEdit:focus {
+                border-color: #007bff;
+            }
+        """)
         self.to_date.dateChanged.connect(self.on_date_filter_changed)
         date_layout.addWidget(self.to_date)
+        
+        # Add "Show All" button to reset date filters
+        show_all_btn = QPushButton("Show All")
+        show_all_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #17a2b8;
+                color: white;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 3px;
+                font-weight: bold;
+                font-size: 8px;
+                min-width: 60px;
+            }
+            QPushButton:hover {
+                background-color: #138496;
+            }
+        """)
+        show_all_btn.clicked.connect(self.show_all_sales)
+        date_layout.addWidget(show_all_btn)
         
         controls_layout.addLayout(date_layout)
         controls_layout.addStretch()
@@ -372,9 +418,11 @@ class SalesWidget(QWidget):
                 background-color: #28a745;
                 color: white;
                 border: none;
-                padding: 8px 16px;
+                padding: 6px 12px;
                 border-radius: 4px;
                 font-weight: bold;
+                font-size: 9px;
+                min-width: 80px;
             }
             QPushButton:hover {
                 background-color: #218838;
@@ -384,13 +432,41 @@ class SalesWidget(QWidget):
         controls_layout.addWidget(self.new_sale_button)
         
         self.refresh_button = QPushButton("Refresh")
+        self.refresh_button.setStyleSheet("""
+            QPushButton {
+                background-color: #6c757d;
+                color: white;
+                border: none;
+                padding: 6px 12px;
+                border-radius: 4px;
+                font-weight: bold;
+                font-size: 9px;
+                min-width: 80px;
+            }
+            QPushButton:hover {
+                background-color: #5a6268;
+            }
+        """)
         self.refresh_button.clicked.connect(self.refresh_data)
         controls_layout.addWidget(self.refresh_button)
         
-        parent_layout.addLayout(controls_layout)
+        parent_layout.addWidget(controls_frame)
         
     def create_sales_table(self, parent_layout):
         """Create the sales table."""
+        table_frame = QFrame()
+        table_frame.setStyleSheet("""
+            QFrame {
+                background-color: white;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
+            }
+        """)
+        
+        table_layout = QVBoxLayout(table_frame)
+        table_layout.setContentsMargins(0, 0, 0, 0)
+        table_layout.setSpacing(0)
+        
         self.sales_table = QTableWidget()
         self.sales_table.setColumnCount(6)
         self.sales_table.setHorizontalHeaderLabels([
@@ -410,7 +486,36 @@ class SalesWidget(QWidget):
         self.sales_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.sales_table.setSelectionMode(QTableWidget.SingleSelection)
         
-        parent_layout.addWidget(self.sales_table)
+        # Professional table styling
+        self.sales_table.setStyleSheet("""
+            QTableWidget {
+                gridline-color: #dee2e6;
+                background-color: white;
+                alternate-background-color: #f8f9fa;
+                selection-background-color: #e3f2fd;
+                border: none;
+            }
+            QHeaderView::section {
+                background-color: #e9ecef;
+                color: #495057;
+                font-weight: bold;
+                padding: 8px 6px;
+                border: none;
+                border-bottom: 1px solid #dee2e6;
+                font-size: 9px;
+            }
+            QTableWidget::item {
+                padding: 6px;
+                border-bottom: 1px solid #f1f3f4;
+            }
+            QTableWidget::item:selected {
+                background-color: #e3f2fd;
+                color: #212529;
+            }
+        """)
+        
+        table_layout.addWidget(self.sales_table)
+        parent_layout.addWidget(table_frame)
         
     def refresh_data(self):
         """Refresh sales data from database."""
@@ -419,8 +524,12 @@ class SalesWidget(QWidget):
             from_date = self.from_date.date().toString("yyyy-MM-dd")
             to_date = self.to_date.date().toString("yyyy-MM-dd")
             
+            print(f"Refreshing sales data from {from_date} to {to_date}")
+            
             # Get sales from database
             sales = self.db_manager.get_sales(from_date, to_date)
+            
+            print(f"Found {len(sales)} sales in date range")
             
             # Update table
             self.sales_table.setRowCount(len(sales))
@@ -445,11 +554,46 @@ class SalesWidget(QWidget):
                 self.sales_table.setCellWidget(row, 5, view_button)
                 
         except Exception as e:
+            print(f"Error refreshing sales data: {e}")
             QMessageBox.critical(self, "Error", f"Failed to refresh sales: {str(e)}")
             
     def on_date_filter_changed(self):
         """Handle date filter changes."""
         self.refresh_data()
+        
+    def show_all_sales(self):
+        """Show all sales regardless of date range."""
+        try:
+            # Get all sales from database
+            sales = self.db_manager.get_all_sales()
+            
+            print(f"show_all_sales: Found {len(sales)} total sales")
+            
+            # Update table
+            self.sales_table.setRowCount(len(sales))
+            
+            for row, sale in enumerate(sales):
+                # Format date
+                date_str = datetime.fromisoformat(sale['date']).strftime("%Y-%m-%d %H:%M")
+                
+                # Get item count
+                items = self.db_manager.get_sale_items(sale['id'])
+                item_count = len(items)
+                
+                self.sales_table.setItem(row, 0, QTableWidgetItem(str(sale['id'])))
+                self.sales_table.setItem(row, 1, QTableWidgetItem(date_str))
+                self.sales_table.setItem(row, 2, QTableWidgetItem(sale['customer'] or "Walk-in"))
+                self.sales_table.setItem(row, 3, QTableWidgetItem(str(item_count)))
+                self.sales_table.setItem(row, 4, QTableWidgetItem(f"₹{sale['total']:.2f}"))
+                
+                # View details button
+                view_button = QPushButton("View Details")
+                view_button.clicked.connect(lambda checked, s=sale: self.view_sale_details(s))
+                self.sales_table.setCellWidget(row, 5, view_button)
+                
+        except Exception as e:
+            print(f"Error in show_all_sales: {e}")
+            QMessageBox.critical(self, "Error", f"Failed to load all sales: {str(e)}")
         
     def new_sale(self):
         """Create a new sale."""

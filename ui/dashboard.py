@@ -28,26 +28,40 @@ class DashboardWidget(QWidget):
     def init_ui(self):
         """Initialize the dashboard UI."""
         layout = QVBoxLayout(self)
-        layout.setSpacing(20)
-        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+        layout.setContentsMargins(16, 16, 16, 16)
+        
+        # Header section with title and status
+        header_layout = QHBoxLayout()
+        header_layout.setSpacing(0)
         
         # Title
         title = QLabel("Dashboard")
-        title.setFont(QFont("Arial", 18, QFont.Bold))
-        title.setAlignment(Qt.AlignCenter)
-        layout.addWidget(title)
+        title.setFont(QFont("Segoe UI", 20, QFont.Bold))
+        title.setStyleSheet("color: #2c3e50; margin: 0;")
+        header_layout.addWidget(title)
+        
+        header_layout.addStretch()
         
         # Real-time update indicator
-        self.update_indicator = QLabel("🔄 Real-time updates enabled")
-        self.update_indicator.setStyleSheet("color: #28a745; font-weight: bold;")
-        self.update_indicator.setAlignment(Qt.AlignCenter)
-        layout.addWidget(self.update_indicator)
+        self.update_indicator = QLabel("🔄 Live Updates")
+        self.update_indicator.setStyleSheet("""
+            QLabel {
+                color: #27ae60;
+                font-weight: bold;
+                font-size: 11px;
+                background-color: #d5f4e6;
+                padding: 6px 12px;
+                border-radius: 15px;
+                border: 1px solid #27ae60;
+            }
+        """)
+        header_layout.addWidget(self.update_indicator)
+        
+        layout.addLayout(header_layout)
         
         # Statistics cards
         self.create_stats_cards(layout)
-        
-        # Data storage information
-        self.create_data_info_section(layout)
         
         # Recent activities section
         self.create_recent_activities(layout)
@@ -55,7 +69,7 @@ class DashboardWidget(QWidget):
     def create_stats_cards(self, parent_layout):
         """Create statistics cards layout."""
         stats_layout = QGridLayout()
-        stats_layout.setSpacing(15)
+        stats_layout.setSpacing(12)
         
         # Create stat cards
         self.total_products_card = self.create_stat_card("Total Products", "0")
@@ -63,53 +77,13 @@ class DashboardWidget(QWidget):
         self.today_sales_card = self.create_stat_card("Today's Sales", "0")
         self.today_revenue_card = self.create_stat_card("Today's Revenue", "₹0.00")
         
-        # Add cards to grid
+        # Add cards to grid - 2x2 layout for better desktop use
         stats_layout.addWidget(self.total_products_card, 0, 0)
         stats_layout.addWidget(self.stock_value_card, 0, 1)
         stats_layout.addWidget(self.today_sales_card, 1, 0)
         stats_layout.addWidget(self.today_revenue_card, 1, 1)
         
         parent_layout.addLayout(stats_layout)
-        
-    def create_data_info_section(self, parent_layout):
-        """Create data storage information section."""
-        info_frame = QFrame()
-        info_frame.setFrameStyle(QFrame.Box)
-        info_frame.setStyleSheet("""
-            QFrame {
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #e8f5e8, stop:1 #d4edda);
-                border: 2px solid #28a745;
-                border-radius: 10px;
-                padding: 15px;
-                margin: 10px 0px;
-            }
-        """)
-        
-        info_layout = QVBoxLayout(info_frame)
-        info_layout.setSpacing(10)
-        
-        # Title
-        info_title = QLabel("💾 Data Storage Information")
-        info_title.setFont(QFont("Segoe UI", 12, QFont.Bold))
-        info_title.setStyleSheet("color: #155724; margin-bottom: 5px;")
-        info_title.setAlignment(Qt.AlignCenter)
-        info_layout.addWidget(info_title)
-        
-        # Info text
-        info_text = QLabel(
-            "✅ <b>All business data is permanently saved in SQLite database</b><br>"
-            "📊 Products, Sales, Purchases, and Inventory levels are stored locally<br>"
-            "📄 Reports (PDF/Excel) are generated on-demand and not saved<br>"
-            "🔒 Your data is safe and accessible offline"
-        )
-        info_text.setFont(QFont("Segoe UI", 10))
-        info_text.setStyleSheet("color: #155724; line-height: 1.5;")
-        info_text.setWordWrap(True)
-        info_text.setAlignment(Qt.AlignCenter)
-        info_layout.addWidget(info_text)
-        
-        parent_layout.addWidget(info_frame)
         
     def create_stat_card(self, title, value):
         """Create a statistics card widget with enhanced styling."""
@@ -119,32 +93,32 @@ class DashboardWidget(QWidget):
             QFrame {
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
                     stop:0 #ffffff, stop:1 #f8f9fa);
-                border: 2px solid #e9ecef;
-                border-radius: 12px;
-                padding: 20px;
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 16px;
             }
             QFrame:hover {
-                border: 2px solid #007bff;
+                border: 1px solid #007bff;
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
                     stop:0 #ffffff, stop:1 #e3f2fd);
             }
         """)
         
         layout = QVBoxLayout(card)
-        layout.setSpacing(8)
-        layout.setContentsMargins(15, 15, 15, 15)
+        layout.setSpacing(6)
+        layout.setContentsMargins(12, 12, 12, 12)
         
         # Title
         title_label = QLabel(title)
-        title_label.setFont(QFont("Segoe UI", 11, QFont.Bold))
-        title_label.setStyleSheet("color: #495057; margin-bottom: 5px;")
+        title_label.setFont(QFont("Segoe UI", 10, QFont.Bold))
+        title_label.setStyleSheet("color: #6c757d; margin: 0;")
         title_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(title_label)
         
         # Value
         value_label = QLabel(value)
-        value_label.setFont(QFont("Segoe UI", 18, QFont.Bold))
-        value_label.setStyleSheet("color: #212529; margin-top: 5px;")
+        value_label.setFont(QFont("Segoe UI", 16, QFont.Bold))
+        value_label.setStyleSheet("color: #212529; margin: 0;")
         value_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(value_label)
         
@@ -152,14 +126,15 @@ class DashboardWidget(QWidget):
         
     def create_recent_activities(self, parent_layout):
         """Create recent activities section."""
-        # Section title
+        # Section title with better styling
         activities_title = QLabel("Recent Activities")
-        activities_title.setFont(QFont("Arial", 14, QFont.Bold))
+        activities_title.setFont(QFont("Segoe UI", 14, QFont.Bold))
+        activities_title.setStyleSheet("color: #2c3e50; margin: 8px 0;")
         parent_layout.addWidget(activities_title)
         
         # Create horizontal layout for tables
         activities_layout = QHBoxLayout()
-        activities_layout.setSpacing(20)
+        activities_layout.setSpacing(16)
         
         # Recent sales table
         self.create_recent_sales_table(activities_layout)
@@ -177,16 +152,18 @@ class DashboardWidget(QWidget):
             QFrame {
                 background-color: white;
                 border: 1px solid #dee2e6;
-                border-radius: 8px;
+                border-radius: 6px;
             }
         """)
         
         layout = QVBoxLayout(sales_group)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(8)
         
         # Title
         title = QLabel("Recent Sales")
-        title.setFont(QFont("Arial", 12, QFont.Bold))
+        title.setFont(QFont("Segoe UI", 12, QFont.Bold))
+        title.setStyleSheet("color: #495057; margin: 0;")
         layout.addWidget(title)
         
         # Table
@@ -194,8 +171,23 @@ class DashboardWidget(QWidget):
         self.sales_table.setColumnCount(4)
         self.sales_table.setHorizontalHeaderLabels(["Date", "Customer", "Items", "Total"])
         self.sales_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        self.sales_table.setMaximumHeight(200)
+        self.sales_table.setMaximumHeight(180)
         self.sales_table.setAlternatingRowColors(True)
+        self.sales_table.setStyleSheet("""
+            QTableWidget {
+                gridline-color: #dee2e6;
+                background-color: white;
+                alternate-background-color: #f8f9fa;
+            }
+            QHeaderView::section {
+                background-color: #e9ecef;
+                color: #495057;
+                font-weight: bold;
+                padding: 6px;
+                border: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+        """)
         layout.addWidget(self.sales_table)
         
         parent_layout.addWidget(sales_group)
@@ -208,16 +200,18 @@ class DashboardWidget(QWidget):
             QFrame {
                 background-color: white;
                 border: 1px solid #dee2e6;
-                border-radius: 8px;
+                border-radius: 6px;
             }
         """)
         
         layout = QVBoxLayout(purchases_group)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(8)
         
         # Title
         title = QLabel("Recent Purchases")
-        title.setFont(QFont("Arial", 12, QFont.Bold))
+        title.setFont(QFont("Segoe UI", 12, QFont.Bold))
+        title.setStyleSheet("color: #495057; margin: 0;")
         layout.addWidget(title)
         
         # Table
@@ -225,8 +219,23 @@ class DashboardWidget(QWidget):
         self.purchases_table.setColumnCount(4)
         self.purchases_table.setHorizontalHeaderLabels(["Date", "Supplier", "Items", "Total"])
         self.purchases_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        self.purchases_table.setMaximumHeight(200)
+        self.purchases_table.setMaximumHeight(180)
         self.purchases_table.setAlternatingRowColors(True)
+        self.purchases_table.setStyleSheet("""
+            QTableWidget {
+                gridline-color: #dee2e6;
+                background-color: white;
+                alternate-background-color: #f8f9fa;
+            }
+            QHeaderView::section {
+                background-color: #e9ecef;
+                color: #495057;
+                font-weight: bold;
+                padding: 6px;
+                border: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+        """)
         layout.addWidget(self.purchases_table)
         
         parent_layout.addWidget(purchases_group)

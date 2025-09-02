@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                              QLabel, QLineEdit, QPushButton, QTableWidget,
                              QTableWidgetItem, QHeaderView, QMessageBox,
                              QDialog, QFormLayout, QDoubleSpinBox, QSpinBox,
-                             QComboBox, QDialogButtonBox, QGroupBox)
+                             QComboBox, QDialogButtonBox, QGroupBox, QFrame)
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QFont
 
@@ -124,14 +124,21 @@ class ProductsWidget(QWidget):
     def init_ui(self):
         """Initialize the products UI."""
         layout = QVBoxLayout(self)
-        layout.setSpacing(15)
-        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+        layout.setContentsMargins(16, 16, 16, 16)
+        
+        # Header section with title
+        header_layout = QHBoxLayout()
+        header_layout.setSpacing(0)
         
         # Title
         title = QLabel("Products Management")
-        title.setFont(QFont("Arial", 18, QFont.Bold))
-        title.setAlignment(Qt.AlignCenter)
-        layout.addWidget(title)
+        title.setFont(QFont("Segoe UI", 20, QFont.Bold))
+        title.setStyleSheet("color: #2c3e50; margin: 0;")
+        header_layout.addWidget(title)
+        
+        header_layout.addStretch()
+        layout.addLayout(header_layout)
         
         # Controls section
         self.create_controls_section(layout)
@@ -141,22 +148,68 @@ class ProductsWidget(QWidget):
         
     def create_controls_section(self, parent_layout):
         """Create the controls section with search and buttons."""
-        controls_layout = QHBoxLayout()
-        controls_layout.setSpacing(10)
+        controls_frame = QFrame()
+        controls_frame.setStyleSheet("""
+            QFrame {
+                background-color: #f8f9fa;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
+                padding: 12px;
+            }
+        """)
+        
+        controls_layout = QHBoxLayout(controls_frame)
+        controls_layout.setSpacing(12)
+        controls_layout.setContentsMargins(0, 0, 0, 0)
         
         # Search section
         search_layout = QHBoxLayout()
-        search_layout.addWidget(QLabel("Search:"))
+        search_layout.setSpacing(8)
+        
+        search_label = QLabel("Search:")
+        search_label.setFont(QFont("Segoe UI", 9, QFont.Bold))
+        search_label.setStyleSheet("color: #495057;")
+        search_layout.addWidget(search_label)
         
         self.search_edit = QLineEdit()
         self.search_edit.setPlaceholderText("Search by name or category...")
+        self.search_edit.setStyleSheet("""
+            QLineEdit {
+                padding: 6px 10px;
+                border: 1px solid #ced4da;
+                border-radius: 4px;
+                background-color: white;
+                font-size: 9px;
+            }
+            QLineEdit:focus {
+                border-color: #007bff;
+                outline: none;
+            }
+        """)
         self.search_edit.textChanged.connect(self.on_search_changed)
         search_layout.addWidget(self.search_edit)
         
         # Category filter
-        search_layout.addWidget(QLabel("Category:"))
+        category_label = QLabel("Category:")
+        category_label.setFont(QFont("Segoe UI", 9, QFont.Bold))
+        category_label.setStyleSheet("color: #495057;")
+        search_layout.addWidget(category_label)
+        
         self.category_combo = QComboBox()
         self.category_combo.addItem("All Categories", "")
+        self.category_combo.setStyleSheet("""
+            QComboBox {
+                padding: 6px 10px;
+                border: 1px solid #ced4da;
+                border-radius: 4px;
+                background-color: white;
+                font-size: 9px;
+                min-width: 120px;
+            }
+            QComboBox:focus {
+                border-color: #007bff;
+            }
+        """)
         self.category_combo.currentTextChanged.connect(self.on_category_changed)
         search_layout.addWidget(self.category_combo)
         
@@ -170,9 +223,11 @@ class ProductsWidget(QWidget):
                 background-color: #28a745;
                 color: white;
                 border: none;
-                padding: 8px 16px;
+                padding: 6px 12px;
                 border-radius: 4px;
                 font-weight: bold;
+                font-size: 9px;
+                min-width: 80px;
             }
             QPushButton:hover {
                 background-color: #218838;
@@ -187,9 +242,11 @@ class ProductsWidget(QWidget):
                 background-color: #007bff;
                 color: white;
                 border: none;
-                padding: 8px 16px;
+                padding: 6px 12px;
                 border-radius: 4px;
                 font-weight: bold;
+                font-size: 9px;
+                min-width: 80px;
             }
             QPushButton:hover {
                 background-color: #0056b3;
@@ -204,9 +261,11 @@ class ProductsWidget(QWidget):
                 background-color: #dc3545;
                 color: white;
                 border: none;
-                padding: 8px 16px;
+                padding: 6px 12px;
                 border-radius: 4px;
                 font-weight: bold;
+                font-size: 9px;
+                min-width: 80px;
             }
             QPushButton:hover {
                 background-color: #c82333;
@@ -215,10 +274,23 @@ class ProductsWidget(QWidget):
         self.delete_button.clicked.connect(self.delete_product)
         controls_layout.addWidget(self.delete_button)
         
-        parent_layout.addLayout(controls_layout)
+        parent_layout.addWidget(controls_frame)
         
     def create_products_table(self, parent_layout):
         """Create the products table."""
+        table_frame = QFrame()
+        table_frame.setStyleSheet("""
+            QFrame {
+                background-color: white;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
+            }
+        """)
+        
+        table_layout = QVBoxLayout(table_frame)
+        table_layout.setContentsMargins(0, 0, 0, 0)
+        table_layout.setSpacing(0)
+        
         self.products_table = QTableWidget()
         self.products_table.setColumnCount(6)
         self.products_table.setHorizontalHeaderLabels([
@@ -238,7 +310,36 @@ class ProductsWidget(QWidget):
         self.products_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.products_table.setSelectionMode(QTableWidget.SingleSelection)
         
-        parent_layout.addWidget(self.products_table)
+        # Professional table styling
+        self.products_table.setStyleSheet("""
+            QTableWidget {
+                gridline-color: #dee2e6;
+                background-color: white;
+                alternate-background-color: #f8f9fa;
+                selection-background-color: #e3f2fd;
+                border: none;
+            }
+            QHeaderView::section {
+                background-color: #e9ecef;
+                color: #495057;
+                font-weight: bold;
+                padding: 8px 6px;
+                border: none;
+                border-bottom: 1px solid #dee2e6;
+                font-size: 9px;
+            }
+            QTableWidget::item {
+                padding: 6px;
+                border-bottom: 1px solid #f1f3f4;
+            }
+            QTableWidget::item:selected {
+                background-color: #e3f2fd;
+                color: #212529;
+            }
+        """)
+        
+        table_layout.addWidget(self.products_table)
+        parent_layout.addWidget(table_frame)
         
     def refresh_data(self):
         """Refresh products data from database."""

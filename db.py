@@ -224,17 +224,34 @@ class DatabaseManager:
         params = []
         
         if start_date:
-            query += " AND date >= ?"
+            query += " AND DATE(date) >= DATE(?)"
             params.append(start_date)
             
         if end_date:
-            query += " AND date <= ?"
+            query += " AND DATE(date) <= DATE(?)"
             params.append(end_date)
             
         query += " ORDER BY date DESC"
         
+        print(f"SQL Query: {query}")
+        print(f"Parameters: {params}")
+        
         cursor.execute(query, params)
-        return [dict(row) for row in cursor.fetchall()]
+        results = [dict(row) for row in cursor.fetchall()]
+        print(f"Database returned {len(results)} sales")
+        
+        return results
+        
+    def get_all_sales(self) -> List[Dict]:
+        """Get all sales without date filtering for debugging."""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute("SELECT * FROM sales ORDER BY date DESC")
+        results = [dict(row) for row in cursor.fetchall()]
+        print(f"get_all_sales returned {len(results)} sales")
+        
+        return results
         
     def get_sale_items(self, sale_id: int) -> List[Dict]:
         """Get items for a specific sale."""
@@ -290,17 +307,34 @@ class DatabaseManager:
         params = []
         
         if start_date:
-            query += " AND date >= ?"
+            query += " AND DATE(date) >= DATE(?)"
             params.append(start_date)
             
         if end_date:
-            query += " AND date <= ?"
+            query += " AND DATE(date) <= DATE(?)"
             params.append(end_date)
             
         query += " ORDER BY date DESC"
         
+        print(f"SQL Query (purchases): {query}")
+        print(f"Parameters (purchases): {params}")
+        
         cursor.execute(query, params)
-        return [dict(row) for row in cursor.fetchall()]
+        results = [dict(row) for row in cursor.fetchall()]
+        print(f"Database returned {len(results)} purchases")
+        
+        return results
+        
+    def get_all_purchases(self) -> List[Dict]:
+        """Get all purchases without date filtering for debugging."""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute("SELECT * FROM purchases ORDER BY date DESC")
+        results = [dict(row) for row in cursor.fetchall()]
+        print(f"get_all_purchases returned {len(results)} purchases")
+        
+        return results
         
     def get_purchase_items(self, purchase_id: int) -> List[Dict]:
         """Get items for a specific purchase."""
